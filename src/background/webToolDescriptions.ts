@@ -163,7 +163,7 @@ const getWebToolDescriptions = function () {
             serviceType: 'GitHub',
             serviceName: 'GitHub',
             icon: 'github.svg',
-            origins: ['https://github.com/*'],
+            origins: ['https://github.com/*', 'https://*.ghe.com/*'],
             scripts: {
                 js: ['in-page-scripts/integrations/gitHub.js']
             }
