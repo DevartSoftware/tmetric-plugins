@@ -3,8 +3,8 @@ class GitHub implements WebToolIntegration {
     showIssueId = true;
 
     matchUrl = [
-        /(https:\/\/github\.com)(\/.+\/(issues|pull)\/(\d+))/, // classic view
-        /(https:\/\/github\.com)\/.+[&\?]issue=([^&]+)/ // project view (TMET-10899)
+        /^(https:\/\/(?:github\.com|(?:[a-z0-9-]+\.)+ghe\.com))(\/.+\/(issues|pull)\/(\d+))/, // classic view
+        /^(https:\/\/(?:github\.com|(?:[a-z0-9-]+\.)+ghe\.com))\/.+[&\?]issue=([^&]+)/ // project view (TMET-10899)
     ];
 
     // GitHub may move some elements to an invisible area, in which case
