@@ -37,7 +37,7 @@
     }
 
     const extensionInfo = { // object is updated from gulp build
-        version: '5.0.30'
+        version: '5.0.31'
     };
 
     addMeta('tmetric-extension-version', extensionInfo.version);
