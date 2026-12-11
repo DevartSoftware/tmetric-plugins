@@ -171,12 +171,27 @@ class GitLabSidebar implements WebToolIntegration {
         '.gl-drawer-sidebar', // new sidebar
         '.work-item-view', // board with show issue (new version 2025)
         '.work-item-detail-panel', // board with show issue (new version 2026)
+        '[data-testid="work-item-detail-panel"]', // board with show issue (GitLab 19.x panel, header with actions is outside .work-item-view)
     ];
+
+    private isWorkItemElement(issueElement: HTMLElement) {
+        return this.issueElementSelector.slice(2).some(selector => issueElement.matches(selector));
+    }
+
+    private isPanelElement(issueElement: HTMLElement) {
+        return this.issueElementSelector.slice(3).some(selector => issueElement.matches(selector));
+    }
+
+    private getPanelElement(issueElement: HTMLElement) {
+        return issueElement.closest<HTMLElement>(this.issueElementSelector.slice(3).join(', '));
+    }
 
     render(issueElement: HTMLElement, linkElement: HTMLElement) {
 
-        if (issueElement.matches(this.issueElementSelector[2]) || issueElement.matches(this.issueElementSelector[3])) { // board with show issue (new version 2025 and 2026)
-            const btnGroup = $$('[data-testid="work-item-actions-dropdown"]')?.parentElement?.parentElement;
+        if (this.isWorkItemElement(issueElement)) { // board with show issue (new version 2025 and 2026)
+            // Panel: search the actions inside it, so the link stays inside the issue element and is found on the next update
+            const btnGroup = $$('[data-testid="work-item-actions-dropdown"]', this.isPanelElement(issueElement) ? issueElement : undefined)
+                ?.parentElement?.parentElement;
             if (!btnGroup) {
                 return;
             }
@@ -208,8 +223,15 @@ class GitLabSidebar implements WebToolIntegration {
 
     getIssue(issueElement: HTMLElement, source: Source) {
 
-        if (issueElement.matches(this.issueElementSelector[2]) || issueElement.matches(this.issueElementSelector[3])) { // board with show issue (new version 2025 and 2026)
-            if (!$$.visible(this.issueElementSelector[2]) && !$$.visible(this.issueElementSelector[3])) {
+        if (this.isWorkItemElement(issueElement)) { // board with show issue (new version 2025 and 2026)
+            const panelElement = this.getPanelElement(issueElement);
+
+            // .work-item-view inside a panel is handled by the panel element itself (otherwise two links are rendered)
+            if (panelElement && panelElement != issueElement) {
+                return;
+            }
+
+            if (!$$.isVisible(issueElement)) {
                 return;
             }
 
