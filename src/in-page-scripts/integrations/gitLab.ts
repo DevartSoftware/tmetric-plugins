@@ -119,6 +119,9 @@ class GitLab implements WebToolIntegration {
 
         let tagNames = $$.all('.issuable-show-labels .gl-label[data-qa-label-name]').map(el => el.getAttribute('data-qa-label-name'));
         if (!tagNames.length) {
+            tagNames = GitLab.getWorkItemLabels();
+        }
+        if (!tagNames.length) {
             tagNames = [
                 '.issuable-show-labels .gl-label .gl-label-text',
                 '.issuable-show-labels .gl-label',
@@ -133,6 +136,19 @@ class GitLab implements WebToolIntegration {
         return {
             issueId, issueName, projectName, serviceType, serviceUrl, issueUrl, tagNames
         } as WebToolIssue;
+    }
+
+    // Work item sidebar (GitLab 19.x): section[data-testid="work-item-labels"] > [data-testid="selected-label-content"] > span.gl-label
+    static getWorkItemLabels(root?: HTMLElement) {
+        return $$.all('[data-testid="work-item-labels"] .gl-label', root)
+            .map(label => [
+                $$('.gl-label-text', label)?.textContent,
+                $$('.gl-label-text-scoped', label)?.textContent
+            ]
+                .map(text => text?.trim() || '')
+                .filter(text => text)
+                .join('::'))
+            .filter(text => text);
     }
 
     static getProjectFromBreadcrumbs(serviceUrl: string, issueUrl: string | undefined) {
@@ -230,8 +246,14 @@ class GitLabSidebar implements WebToolIntegration {
 
             const projectName = GitLab.getProjectFromBreadcrumbs(serviceUrl, issueUrl);
 
-            const tagNames = $$.all('.work-item-attributes-item .gl-label')
-                .map(label => label.textContent);
+            let tagNames = GitLab.getWorkItemLabels(issueElement);
+            if (!tagNames.length) {
+                tagNames = GitLab.getWorkItemLabels();
+            }
+            if (!tagNames.length) {
+                tagNames = $$.all('.work-item-attributes-item .gl-label')
+                    .map(label => label.textContent!);
+            }
 
             return {
                 issueId, issueName, projectName, serviceType, serviceUrl, issueUrl, tagNames
