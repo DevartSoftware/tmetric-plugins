@@ -39,6 +39,7 @@
 @select2-search-margin: @select2-search-margin-top @select2-search-margin-right @select2-search-margin-bottom @select2-search-margin-left;
 
 @select2-multiple-max-height: (ceil(@line-height-base * @font-size-base) + @select2-selection-margin-top + @select2-selection-margin-bottom + 2 * @select2-selection-border-width) * 3 + @select2-search-margin-bottom;
+@select2-multiple-line-height: 1.42457;
 
 .select2 {
     width: 100% !important;
@@ -56,18 +57,15 @@
     border-radius: 0 !important;
     transition: border-color ease-in-out .2s !important;
     max-height: @select2-multiple-max-height;
+    overflow-x: hidden;
     overflow-y: auto;
 
     .select2-selection__rendered {
-        box-sizing: border-box !important;
-        display: block !important;
-        line-height: 1.42457 !important;
+        display: inline !important;
+        line-height: @select2-multiple-line-height !important;
         list-style: none !important;
         margin: 0 !important;
-        overflow: hidden !important;
         padding: 0 !important;
-        width: 100% !important;
-        text-overflow: ellipsis !important;
         white-space: nowrap !important;
     }
 
@@ -82,26 +80,68 @@
         float: left !important;
 
         .select2-selection__choice__remove {
+            position: static !important;
             float: right !important;
             width: 20px !important;
+            margin: 0 2px 0 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            font-family: inherit !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
             text-align: right !important;
+
+            &:hover,
+            &:focus {
+                background: transparent !important;
+                outline: none !important;
+            }
+        }
+
+        .select2-selection__choice__display {
+            padding: 0 !important;
         }
     }
 
     .select2-search--inline {
+        float: left !important;
+        box-sizing: border-box;
+        max-width: 100%;
         margin: @select2-search-margin !important;
         border: 1px solid transparent !important;
         padding: 0 !important;
+        line-height: @select2-multiple-line-height !important;
 
         .select2-search__field {
+            display: block !important;
+            height: unit(@select2-multiple-line-height, em) !important;
             background: transparent !important;
             padding: 0 !important;
-            line-height: 1.42457 !important;
+            line-height: @select2-multiple-line-height !important;
             margin: 0 !important;
             min-width: 10em;
             font-family: @font-family;
+            color: @text-color;
+            white-space: nowrap;
             .placeholder;
+
+            &::placeholder {
+                line-height: inherit !important;
+            }
         }
+    }
+
+    .select2-selection__rendered:empty + .select2-search--inline {
+        display: block !important;
+        float: none !important;
+    }
+
+    &::after {
+        content: "";
+        display: block;
+        clear: both;
     }
 }
 
@@ -152,25 +192,22 @@
 
 .select2-results__option {
     background-color: #fff !important; // fill background to prevent rendering artifacts
-    &[role=group] {
+
+    &.select2-results__option--group {
         padding: 0 !important;
     }
 
-    &[aria-disabled=true] {
+    &.select2-results__option--disabled {
         color: @dropdown-link-disabled-color !important;
         cursor: @cursor-disabled !important;
     }
-    /**
-     * Hover state.
-     */
-    &[aria-selected=true] {
+
+    &.select2-results__option--selected {
         background-color: lighten(#eee, 3%) !important;
         color: #555 !important;
     }
-    /**
-     * Selected state.
-     */
-    &--highlighted[aria-selected] {
+
+    &--highlighted.select2-results__option--selectable {
         background-color: lighten(#eee, 3%) !important;
         color: #555 !important;
     }
