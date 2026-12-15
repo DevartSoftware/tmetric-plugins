@@ -930,7 +930,20 @@ class PopupController {
             .val(selectedItems)
             .trigger('change');
 
-        $(query + ' .select2-search__field').attr('maxlength', Models.Limits.maxTag);
+        $(query + ' .select2-search__field')
+            .attr('maxlength', Models.Limits.maxTag)
+            .on('input', event => {
+                // The search field is a textarea: replace pasted line breaks with spaces, as an input does
+                const field = event.target as HTMLTextAreaElement;
+                const singleLine = field.value.replace(/\r?\n|\r/g, ' ');
+
+                if (singleLine != field.value) {
+                    const { selectionStart, selectionEnd } = field;
+
+                    field.value = singleLine;
+                    field.setSelectionRange(selectionStart, selectionEnd);
+                }
+            });
     }
 
     private formatTag(data: TagSelection, useIndentForTag: boolean) {
