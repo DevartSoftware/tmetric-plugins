@@ -129,13 +129,21 @@ class Jira implements WebToolIntegration {
         const tags = $$.all('a', issueElement);
 
         // find tags and versions on side panel of separate task view
-        const sidePanel = $$('#jira-issue-header-actions')?.parentElement;
+        const sidePanel = $$('#jira-issue-header-actions')?.parentElement // old view
+            || issueElement.closest('[data-testid="work-item-layout.columns"]')
+                ?.querySelector<HTMLElement>('[data-testid="work-item-layout.sidebar-section"]'); // new view (/jira/browse/... URL)
+
         if (sidePanel) {
             tags.push(...$$.all('a', sidePanel));
         }
 
         let tagNames = tags
-            .filter(el => /jql=labels|jql=project.+AND.+fixVersion/.test(el.getAttribute('href') || '')) // filter tags and versions
+            .filter(el => {
+                const href = el.getAttribute('href') || '';
+
+                return /jql=labels|jql=project.+AND.+fixVersion/.test(href) // filter tags and versions
+                    || /\/versions\/\d+/.test(href) && !!el.closest('[data-testid*=".fixVersions."]'); // versions in new view
+            })
             .map(el => el.textContent);
 
         if (!tagNames.length) {
